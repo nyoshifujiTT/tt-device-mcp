@@ -121,11 +121,12 @@ git -C "$BUILD" fetch -q --depth 1 origin "$SHA"
 # -f: a retry finds the previous attempt's patches applied, and they must apply to a clean tree.
 git -C "$BUILD" checkout -q -f --detach FETCH_HEAD
 git -C "$BUILD" submodule update -q --init --recursive --depth 1
-"$BUILD/install_dependencies.sh"
 for p in ${PATCHES[@]+"${PATCHES[@]}"}; do
     git -C "$BUILD" apply "$p" || { log "pinned patch $p does not apply to tt-metal $SHA; not building"; exit 1; }
     log "applied $p"
 done
+
+"$BUILD/install_dependencies.sh"
 
 TOOLCHAIN="$BUILD/${TTDEV_VALIDATOR_TOOLCHAIN:?pin is missing TTDEV_VALIDATOR_TOOLCHAIN}"
 [ -f "$TOOLCHAIN" ] || { log "toolchain '$TOOLCHAIN' not in the checkout"; exit 1; }
